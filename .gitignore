@@ -1,0 +1,16 @@
+# Credenciales reales — NUNCA subir al repo
+api/config.local.php
+
+# Dependencias y caché
+node_modules/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.swp

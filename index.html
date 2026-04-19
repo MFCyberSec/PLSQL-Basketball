@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITM Raptors Academy — SQL & PL/SQL</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+  <style>
+    /* ── Layout split ─────────────────────────────────────────── */
+    .login-split-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 460px;
+    }
+
+    /* Panel izquierdo: historia del equipo */
+    .login-hero-wrap {
+      background: linear-gradient(145deg, #0D0D0D 0%, #1c0900 55%, #0D0D0D 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .login-hero-inner {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Panel derecho: formulario */
+    .login-auth-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 2.5rem;
+      background: radial-gradient(ellipse at 55% 35%, rgba(232,82,10,.22) 0%, #0D0D0D 65%);
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+    .login-auth-wrap .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(22,22,28,.95);
+      border: 1px solid rgba(232,82,10,.3);
+      box-shadow: 0 0 70px rgba(232,82,10,.18), 0 24px 64px rgba(0,0,0,.7);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Header de la card */
+    .login-auth-wrap .auth-header {
+      background: linear-gradient(135deg, #E8520A 0%, #b83500 55%, #0D0D0D 100%);
+      padding: 2.25rem 1.5rem 1.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-auth-wrap .auth-header::before {
+      content: '🏀';
+      position: absolute;
+      right: -18px; top: -18px;
+      font-size: 7.5rem;
+      opacity: .07;
+      transform: rotate(20deg);
+      pointer-events: none;
+    }
+    .login-auth-wrap .auth-logo {
+      font-size: 3rem;
+      display: inline-block;
+      filter: drop-shadow(0 0 14px rgba(255,200,100,.5));
+      animation: ppBounce 1.8s ease-in-out infinite;
+    }
+    .login-auth-wrap .auth-title {
+      font-size: 1.5rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .login-auth-wrap .auth-subtitle {
+      color: rgba(255,255,255,.75);
+      font-size: .87rem;
+    }
+
+    /* Cuerpo del formulario */
+    .login-auth-wrap .auth-body {
+      padding: 1.75rem 1.5rem;
+      background: transparent;
+    }
+    .login-auth-wrap .auth-tabs {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .login-auth-wrap .auth-tab {
+      color: rgba(255,255,255,.45);
+    }
+    .login-auth-wrap .auth-tab.active {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 2px 14px rgba(232,82,10,.45);
+    }
+    .login-auth-wrap .form-label {
+      color: rgba(255,255,255,.65);
+      font-size: .77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .login-auth-wrap .form-control {
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.14);
+      color: #F1F5F9;
+    }
+    .login-auth-wrap .form-control::placeholder { color: rgba(255,255,255,.25); }
+    .login-auth-wrap .form-control:focus {
+      border-color: var(--orange);
+      background: rgba(232,82,10,.07);
+      box-shadow: 0 0 0 3px rgba(232,82,10,.22);
+      color: #fff;
+    }
+    .login-auth-wrap .btn-primary {
+      background: linear-gradient(135deg, #E8520A 0%, #ff7030 100%);
+      box-shadow: 0 4px 22px rgba(232,82,10,.5);
+      border: none;
+      font-size: .97rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: .85rem;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .login-auth-wrap .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,82,10,.65);
+    }
+    .login-auth-wrap .alert-info {
+      background: rgba(59,130,246,.1);
+      border-color: rgba(59,130,246,.25);
+      color: #93C5FD;
+      font-size: .81rem;
+    }
+    .login-auth-wrap .alert-info strong { color: #BFDBFE; }
+    .login-auth-wrap .auth-footer {
+      border-top-color: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.28);
+      background: transparent;
+      padding: .85rem 1.5rem;
+    }
+
+    /* Milestones de historia */
+    .hero-milestones {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+    }
+    .hero-milestone {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      font-size: .8rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.4;
+      animation: slideInLeft .5s cubic-bezier(.22,1,.36,1) both;
+    }
+    .hero-milestone .hm-year {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: .9rem;
+      color: var(--orange);
+      flex-shrink: 0;
+      width: 36px;
+    }
+
+    /* Ticker en la parte inferior del hero */
+    .hero-ticker-wrap {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    /* Honeypot — invisible para humanos, visible para bots */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      tab-size: -1;
+    }
+
+    /* CAPTCHA visible */
+    .captcha-group {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(232,82,10,.2);
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .captcha-question {
+      font-size: .82rem;
+      color: rgba(255,255,255,.75);
+      flex: 1;
+      white-space: nowrap;
+    }
+    .captcha-input {
+      width: 72px !important;
+      text-align: center;
+      font-weight: 700;
+    }
+    .captcha-loading { opacity: .5; font-style: italic; }
+
+    /* Mobile: stacked */
+    @media (max-width: 900px) {
+      .login-split-page { grid-template-columns: 1fr; }
+      .login-hero-wrap { min-height: auto; padding-bottom: 0; }
+      .login-hero-inner { padding: 2rem 1.5rem 1.5rem; }
+      .hero-milestones { display: none; }   /* simplify on mobile */
+      .login-auth-wrap {
+        min-height: auto;
+        padding: 1.5rem 1rem;
+        background: radial-gradient(ellipse at 50% 20%, rgba(232,82,10,.2) 0%, #0D0D0D 70%);
+      }
+    }
+    @media (max-width: 480px) {
+      .login-auth-wrap { padding: 1rem .75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-split-page">
+
+  <!-- ══════════════ LEFT — Historia del equipo ══════════════ -->
+  <div class="login-hero-wrap">
+    <!-- Fondo pista CSS -->
+    <div class="court-bg"></div>
+    <div class="court-arc"></div>
+
+    <!-- Balones flotantes -->
+    <div id="bg-balls" style="position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div>
+
+    <!-- Contenido principal -->
+    <div class="login-hero-inner" style="padding:3rem 2.5rem 2rem">
+
+      <div class="hero-logo anim-slideUp">🏀</div>
+
+      <div class="hero-team-name anim-slideUp anim-d1">
+        ITM <span>RAPTORS</span><br>ACADEMY
+      </div>
+      <div class="hero-season anim-slideUp anim-d2">TEMPORADA 2024-25 · MADRID</div>
+
+      <div class="hero-divider anim-slideUp anim-d3"></div>
+
+      <p class="hero-story anim-slideUp anim-d3">
+        Fundado en <strong>2005</strong> con una canasta oxidada en el parking
+        del ITM, hoy los <strong>Raptors</strong> son campeones regionales FP y
+        dominan la pista con código SQL y espíritu de equipo.<br>
+        Cada consulta es un canastón.
+      </p>
+
+      <!-- Estadísticas rápidas -->
+      <div class="hero-stats-row anim-slideUp anim-d4">
+        <div class="hero-stat">
+          <div class="hs-num">14</div>
+          <div class="hs-label">Victorias</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hs-num">6</div>
+          <div class="hs-label">Derrotas</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hs-num">🏆</div>
+          <div class="hs-label">Campeón 2018</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hs-num">69</div>
+          <div class="hs-label">Lecciones</div>
+        </div>
+      </div>
+
+      <!-- Hitos de historia -->
+      <div class="hero-milestones">
+        <div class="hero-milestone anim-d1">
+          <span class="hm-year">2005</span>
+          <span>Fundación en el parking del ITM con una canasta oxidada</span>
+        </div>
+        <div class="hero-milestone anim-d2">
+          <span class="hm-year">2014</span>
+          <span>Mario Flores, ex-ACB, se convierte en entrenador jefe</span>
+        </div>
+        <div class="hero-milestone anim-d3">
+          <span class="hm-year">2018</span>
+          <span>🏆 Primer Campeonato Regional FP — historia del club</span>
+        </div>
+        <div class="hero-milestone anim-d4">
+          <span class="hm-year">2022</span>
+          <span>Récord histórico: 20 victorias en una temporada</span>
+        </div>
+        <div class="hero-milestone anim-d5">
+          <span class="hm-year">2024</span>
+          <span>Debut en la Copa Intercentros con 12 jugadores en plantilla</span>
+        </div>
+      </div>
+
+      <div class="hero-motto anim-fadeIn anim-d5" style="margin-top:1.5rem">
+        "Cada error es un aprendizaje" — Mario Flores, entrenador
+      </div>
+    </div>
+
+    <!-- Ticker de últimos resultados -->
+    <div class="hero-ticker-wrap">
+      <div class="results-ticker" id="results-ticker">
+        <span class="ticker-inner">Cargando resultados…</span>
+      </div>
+    </div>
+  </div><!-- /login-hero-wrap -->
+
+
+  <!-- ══════════════ RIGHT — Formulario de acceso ══════════════ -->
+  <div class="login-auth-wrap">
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <div class="auth-logo">🏀</div>
+        <div class="auth-title">Vestuario Raptors</div>
+        <div class="auth-subtitle">Accede a tu cuenta para entrenar</div>
+      </div>
+
+      <div class="auth-body">
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login"    onclick="switchTab('login')">Iniciar sesión</button>
+          <button class="auth-tab"        id="tab-register" onclick="switchTab('register')">Registrarse</button>
+        </div>
+
+        <!-- Aviso modo demo — solo visible cuando NO hay backend -->
+        <div class="alert alert-info hidden" id="demo-notice" style="font-size:.82rem">
+          <strong>Modo demo</strong> (sin servidor)<br>
+          <span style="font-family:monospace">admin / admin123</span> — admin<br>
+          <span style="font-family:monospace">alumno / alumno123</span> — alumno<br>
+          <small style="opacity:.8">O regístrate con cualquier dato para crear tu cuenta local.</small>
+        </div>
+
+        <!-- Alert -->
+        <div id="auth-alert" class="hidden"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" onsubmit="handleLogin(event)">
+          <!-- HONEYPOT — no tocar; si se rellena = bot -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="hp-login">Deja este campo vacío</label>
+            <input type="text" id="hp-login" name="hp" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-user">Usuario o email</label>
+            <input class="form-control" type="text" id="login-user"
+                   placeholder="usuario o email" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-pass">Contraseña</label>
+            <input class="form-control" type="password" id="login-pass"
+                   placeholder="••••••••" required autocomplete="current-password">
+          </div>
+
+          <!-- CAPTCHA visible -->
+          <div class="form-group" id="captcha-login-wrap" style="display:none">
+            <div class="captcha-group">
+              <span class="captcha-question" id="captcha-login-q">
+                <span class="captcha-loading">Cargando verificación…</span>
+              </span>
+              <input class="form-control captcha-input" type="number" id="captcha-login-a"
+                     placeholder="?" min="0" max="99" autocomplete="off">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-login">
+            <span id="btn-login-text">Entrar al vestuario 🏀</span>
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="form-register" class="hidden" onsubmit="handleRegister(event)">
+          <!-- HONEYPOT — no tocar; si se rellena = bot -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="hp-register">Deja este campo vacío</label>
+            <input type="text" id="hp-register" name="hp" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-nombre">Nombre completo</label>
+            <input class="form-control" type="text" id="reg-nombre"
+                   placeholder="Tu nombre" required autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-user">Usuario</label>
+            <input class="form-control" type="text" id="reg-user"
+                   placeholder="sin espacios, min 3 caracteres" required
+                   autocomplete="username" minlength="3" maxlength="30"
+                   pattern="[a-zA-Z0-9_]+">
+            <div class="form-error hidden" id="reg-user-error"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email</label>
+            <input class="form-control" type="email" id="reg-email"
+                   placeholder="tu@email.com" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-pass">Contraseña</label>
+            <input class="form-control" type="password" id="reg-pass"
+                   placeholder="mínimo 6 caracteres" required minlength="6"
+                   autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-pass2">Repetir contraseña</label>
+            <input class="form-control" type="password" id="reg-pass2"
+                   placeholder="repite la contraseña" required
+                   autocomplete="new-password">
+            <div class="form-error hidden" id="reg-pass-error">Las contraseñas no coinciden</div>
+          </div>
+
+          <!-- CAPTCHA visible -->
+          <div class="form-group" id="captcha-register-wrap" style="display:none">
+            <div class="captcha-group">
+              <span class="captcha-question" id="captcha-register-q">
+                <span class="captcha-loading">Cargando verificación…</span>
+              </span>
+              <input class="form-control captcha-input" type="number" id="captcha-register-a"
+                     placeholder="?" min="0" max="99" autocomplete="off">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-register">
+            <span>Unirme al equipo 🏀</span>
+          </button>
+        </form>
+
+      </div><!-- /auth-body -->
+
+      <div class="auth-footer">
+        © 2025 Instituto Técnico de Madrid · ITM Raptors Academy
+      </div>
+    </div>
+  </div><!-- /login-auth-wrap -->
+
+</div><!-- /login-split-page -->
+
+<div id="toast-container"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/animations.js"></script>
+<script>
+// ── Balones flotantes ──────────────────────────────────────────
+spawnBgBalls('bg-balls');
+
+// ── Estado CAPTCHA ─────────────────────────────────────────────
+let _captchaToken = '';   // CSRF token recibido del servidor
+
+async function loadCaptcha(formId) {
+  // Solo cargamos captcha cuando hay backend
+  if (!await isBackendAvailable()) return;
+
+  const wrap = document.getElementById('captcha-' + formId + '-wrap');
+  const qEl  = document.getElementById('captcha-' + formId + '-q');
+  const aEl  = document.getElementById('captcha-' + formId + '-a');
+  if (!wrap) return;
+
+  wrap.style.display = 'block';
+  aEl.value = '';
+  qEl.innerHTML = '<span class="captcha-loading">Cargando verificación…</span>';
+
+  try {
+    const res = await fetch('api/auth.php?action=captcha', { credentials: 'same-origin' });
+    const data = await res.json();
+    if (data.ok) {
+      _captchaToken = data.csrf;
+      qEl.textContent = data.question;
+      aEl.required = true;
+    }
+  } catch {
+    wrap.style.display = 'none'; // sin backend → ocultar
+  }
+}
+
+// ── Tab switch ─────────────────────────────────────────────────
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+  document.getElementById('form-register').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-register').classList.toggle('active', !isLogin);
+  clearAlert();
+  // Refrescar captcha al cambiar de pestaña
+  loadCaptcha(tab);
+}
+
+// ── Alert helpers ──────────────────────────────────────────────
+function showAlert(msg, type = 'error') {
+  const el = document.getElementById('auth-alert');
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;    // textContent, no innerHTML — evita XSS
+  el.classList.remove('hidden');
+}
+function clearAlert() {
+  const el = document.getElementById('auth-alert');
+  el.classList.add('hidden');
+  el.textContent = '';
+}
+
+// ── Login ──────────────────────────────────────────────────────
+async function handleLogin(e) {
+  e.preventDefault();
+  clearAlert();
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true;
+  document.getElementById('btn-login-text').textContent = 'Entrando…';
+
+  const honeypot = document.getElementById('hp-login').value;
+  const captcha  = document.getElementById('captcha-login-a')?.value ?? '';
+
+  const usuario  = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+
+  try {
+    const res = await authLogin(usuario, password, honeypot, captcha, _captchaToken);
+    if (res.ok) {
+      window.location.href = 'dashboard.html';
+    } else {
+      showAlert(res.msg || 'Usuario o contraseña incorrectos');
+      btn.disabled = false;
+      document.getElementById('btn-login-text').textContent = 'Entrar al vestuario 🏀';
+      loadCaptcha('login'); // nuevo reto tras fallo
+    }
+  } catch(err) {
+    showAlert('Error de conexión. Inténtalo de nuevo.');
+    btn.disabled = false;
+    document.getElementById('btn-login-text').textContent = 'Entrar al vestuario 🏀';
+  }
+}
+
+// ── Register ───────────────────────────────────────────────────
+async function handleRegister(e) {
+  e.preventDefault();
+  clearAlert();
+  const pass  = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const passErr = document.getElementById('reg-pass-error');
+  if (pass !== pass2) { passErr.classList.remove('hidden'); return; }
+  passErr.classList.add('hidden');
+
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true;
+
+  const honeypot = document.getElementById('hp-register').value;
+  const captcha  = document.getElementById('captcha-register-a')?.value ?? '';
+
+  const data = {
+    nombre:   document.getElementById('reg-nombre').value.trim(),
+    username: document.getElementById('reg-user').value.trim(),
+    email:    document.getElementById('reg-email').value.trim(),
+    password: pass
+  };
+
+  try {
+    const res = await authRegister(data, honeypot, captcha, _captchaToken);
+    if (res.ok) {
+      showAlert('¡Cuenta creada! Iniciando sesión…', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 1000);
+    } else {
+      showAlert(res.msg || 'Error al registrarse');
+      btn.disabled = false;
+      loadCaptcha('register'); // nuevo reto tras fallo
+    }
+  } catch(err) {
+    showAlert('Error de conexión. Inténtalo de nuevo.');
+    btn.disabled = false;
+  }
+}
+
+// ── Init ───────────────────────────────────────────────────────
+(async () => {
+  // Redirigir si ya hay sesión
+  const user = await checkSession();
+  if (user) { window.location.href = 'dashboard.html'; return; }
+
+  // Mostrar aviso demo solo cuando no hay backend
+  const hasBackend = await isBackendAvailable();
+  if (!hasBackend) {
+    document.getElementById('demo-notice').classList.remove('hidden');
+  }
+
+  // Cargar captcha para la pestaña inicial (login)
+  loadCaptcha('login');
+})();
+</script>
+</body>
+</html>

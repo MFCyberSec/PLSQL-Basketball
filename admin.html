@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — ITM Raptors Academy</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏀</div>
+      <div class="sidebar-brand">ITM Raptors Academy<small>Panel de Admin</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navegación</div>
+      <div class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></div>
+      <div class="nav-item active"><span class="nav-icon">⚙️</span><span class="nav-label">Administración</span></div>
+      <div class="nav-section-label" style="margin-top:1rem">Secciones Admin</div>
+      <div class="nav-item" onclick="showSection('sec-resumen')"><span class="nav-icon">📊</span><span class="nav-label">Resumen global</span></div>
+      <div class="nav-item" onclick="showSection('sec-usuarios')"><span class="nav-icon">👥</span><span class="nav-label">Usuarios</span></div>
+      <div class="nav-item" onclick="showSection('sec-lecciones')"><span class="nav-icon">📚</span><span class="nav-label">Por lección</span></div>
+      <div class="nav-item" onclick="showSection('sec-intentos')"><span class="nav-icon">🔄</span><span class="nav-label">Intentos &amp; errores</span></div>
+    </nav>
+    <!-- ── Pixel Player ───────────────────────────────────── -->
+    <div class="pixel-player-card" id="pixel-player-card"
+         title="Tu jugador" data-tooltip="Tu personaje Raptors">
+      <canvas id="pixel-player-canvas"></canvas>
+      <div class="pp-info">
+        <div id="pp-name">—</div>
+        <div id="pp-level">🏅 Recluta</div>
+        <div class="pp-xp-wrap"><div id="pp-xp-fill" style="width:0%"></div></div>
+        <div id="pp-next">cargando…</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div><div class="user-name" id="user-name">Admin</div><div class="user-role">admin</div></div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn-menu" onclick="toggleSidebar()">☰</button>
+        <h1>⚙️ Panel de Administración</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user-chip" id="topbar-user-chip" title="Sesión activa"></div>
+        <button class="btn btn-ghost btn-sm" onclick="loadAllStats()">↺ Actualizar</button>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">← Volver</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- ── RESUMEN GLOBAL ──────────────────────────────── -->
+      <section id="sec-resumen">
+        <div class="stats-grid" style="margin-bottom:1.5rem">
+          <div class="stat-card">
+            <div class="stat-icon orange">👥</div>
+            <div><div class="stat-value" id="a-total-users">…</div><div class="stat-label">Usuarios registrados</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div><div class="stat-value" id="a-completadas">…</div><div class="stat-label">Lecciones completadas</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">🔄</div>
+            <div><div class="stat-value" id="a-intentos">…</div><div class="stat-label">Intentos totales</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">📈</div>
+            <div><div class="stat-value" id="a-tasa">…</div><div class="stat-label">Tasa de éxito</div></div>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <!-- Progreso por bloque -->
+          <div class="card">
+            <div class="card-header"><h3>📊 Progreso medio por bloque</h3></div>
+            <div class="card-body" id="chart-bloques">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+
+          <!-- Lecciones más completadas -->
+          <div class="card">
+            <div class="card-header"><h3>🏆 Top lecciones completadas</h3></div>
+            <div class="card-body" id="chart-top-lecciones">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+
+          <!-- Actividad reciente -->
+          <div class="card" style="grid-column:1/-1">
+            <div class="card-header"><h3>🕐 Actividad reciente</h3></div>
+            <div class="card-body" style="padding:0;overflow-x:auto">
+              <table class="data-table" id="table-actividad">
+                <thead><tr>
+                  <th>Usuario</th><th>Lección</th><th>Resultado</th><th>Fecha</th>
+                </tr></thead>
+                <tbody id="tbody-actividad">
+                  <tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--text-muted)">Cargando…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── USUARIOS ────────────────────────────────────── -->
+      <section id="sec-usuarios" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>👥 Todos los usuarios</h3>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <input type="text" class="form-control" style="max-width:220px;padding:.4rem .75rem;font-size:.85rem" placeholder="🔍 Buscar…" oninput="filterUsers(this.value)">
+              <div id="ip-dup-badge" class="hidden" style="font-size:.78rem;padding:.3rem .7rem;border-radius:99px;background:rgba(239,68,68,.15);color:#F87171;font-weight:700;cursor:pointer" onclick="filterDuplicateIPs()" title="Click para filtrar">⚠️ IPs duplicadas</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr>
+                <th>Usuario</th><th>Nombre</th><th>Email</th><th>Lecciones</th><th>Puntos</th><th>Último acceso</th><th>Rol</th><th>IP</th>
+              </tr></thead>
+              <tbody id="tbody-users">
+                <tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--text-muted)">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── POR LECCIÓN ─────────────────────────────────── -->
+      <section id="sec-lecciones" class="hidden">
+        <div class="card">
+          <div class="card-header"><h3>📚 Estadísticas por lección</h3></div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr>
+                <th>ID</th><th>Título</th><th>Tipo</th><th>Alumnos completaron</th><th>Intentos medios</th><th>Tasa éxito</th>
+              </tr></thead>
+              <tbody id="tbody-lecciones">
+                <tr><td colspan="6" style="text-align:center;padding:1.5rem;color:var(--text-muted)">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── INTENTOS & ERRORES ──────────────────────────── -->
+      <section id="sec-intentos" class="hidden">
+        <div class="admin-grid">
+          <div class="card">
+            <div class="card-header"><h3>🔴 Lecciones con más fallos</h3></div>
+            <div class="card-body" id="chart-fallos">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📉 Alumnos con más intentos fallidos</h3></div>
+            <div class="card-body" id="chart-fallos-user">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/curriculum.js"></script>
+<script src="js/curriculum2.js"></script>
+<script src="js/curriculum2b.js"></script>
+<script src="js/curriculum3.js"></script>
+<script src="js/curriculum3b.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/pixelplayer.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — ITM Raptors Academy</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏀</div>
+      <div class="sidebar-brand">
+        ITM Raptors Academy
+        <small>SQL &amp; PL/SQL</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- generado por dashboard.js -->
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+    </nav>
+
+    <!-- ── Pixel Player ───────────────────────────────────── -->
+    <div class="pixel-player-card" id="pixel-player-card"
+         title="Tu jugador" data-tooltip="Tu personaje Raptors">
+      <canvas id="pixel-player-canvas"></canvas>
+      <div class="pp-info">
+        <div id="pp-name">—</div>
+        <div id="pp-level">🏅 Recluta</div>
+        <div class="pp-xp-wrap"><div id="pp-xp-fill" style="width:0%"></div></div>
+        <div id="pp-next">cargando…</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">Cargando…</div>
+          <div class="user-role" id="user-role">alumno</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- Overlay mobile -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn-menu" id="btn-menu" onclick="toggleSidebar()">☰</button>
+        <h1>Panel del alumno</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user-chip" id="topbar-user-chip" title="Sesión activa"></div>
+        <a href="admin.html" class="btn btn-ghost btn-sm hidden" id="btn-admin">⚙️ Admin</a>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="page-content">
+
+      <!-- ── Season header ──────────────────────────────── -->
+      <div class="season-header anim-fadeIn">
+        <div class="season-header-grid">
+          <div>
+            <div class="season-title">🏀 ITM RAPTORS MADRID</div>
+            <div class="season-subtitle">TEMPORADA 2024-25 · ENTRENADOR: MARIO FLORES</div>
+
+            <!-- Ticker de resultados -->
+            <div class="results-ticker" id="results-ticker"
+                 style="border-radius:8px;overflow:hidden;margin-top:.85rem;border:1px solid rgba(255,255,255,.06)">
+              <span class="ticker-inner">Cargando resultados…</span>
+            </div>
+          </div>
+
+          <!-- Scoreboard record -->
+          <div class="season-record">
+            <div class="scoreboard" style="flex-direction:column;gap:.2rem;text-align:center;padding:.75rem 1.25rem">
+              <div class="score-period">TEMPORADA</div>
+              <div style="display:flex;align-items:center;gap:.6rem">
+                <div class="score-team">
+                  <div class="score-name">VIC</div>
+                  <div class="score-num" id="sb-wins">0</div>
+                </div>
+                <div class="score-sep">-</div>
+                <div class="score-team">
+                  <div class="score-name">DER</div>
+                  <div class="score-num" id="sb-losses">0</div>
+                </div>
+              </div>
+              <div class="score-period">RÉCORD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Stats row ──────────────────────────────────── -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon orange">🎯</div>
+          <div>
+            <div class="stat-value" id="stat-completadas">0</div>
+            <div class="stat-label">Lecciones completadas</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">📈</div>
+          <div>
+            <div class="stat-value" id="stat-progreso">0%</div>
+            <div class="stat-label">Progreso total</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">🔥</div>
+          <div>
+            <div class="stat-value" id="stat-racha">0</div>
+            <div class="stat-label">Racha (días)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">⭐</div>
+          <div>
+            <div class="stat-value" id="stat-puntos">0</div>
+            <div class="stat-label">Puntos totales</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Progreso global ───────────────────────────── -->
+      <div class="card mb-2">
+        <div class="card-header">
+          <h3>Progreso del curso</h3>
+          <span id="progreso-txt" class="text-muted">0 / 39 lecciones</span>
+        </div>
+        <div class="card-body">
+          <div class="progress-bar-wrap" id="progreso-bar-wrap">
+            <div class="progress-bar-fill" id="progreso-bar" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:.5rem;font-size:.78rem;color:var(--text-muted)">
+            <span>📚 Bloque 1 — SQL</span>
+            <span>🚀 Bloque 2 — PL/SQL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Bloque 1 ──────────────────────────────────── -->
+      <div class="bloque-section">
+        <div class="bloque-title">
+          <span>📚 Bloque 1 — SQL desde Cero</span>
+          <span class="bloque-badge">20 lecciones</span>
+          <span id="b1-prog" class="text-muted" style="margin-left:auto;font-size:.8rem">0/20</span>
+        </div>
+        <div class="lessons-grid" id="grid-b1">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ── Bloque 2 ──────────────────────────────────── -->
+      <div class="bloque-section">
+        <div class="bloque-title">
+          <span>🚀 Bloque 2 — PL/SQL desde Cero</span>
+          <span class="bloque-badge b2">23 lecciones</span>
+          <span id="b2-prog" class="text-muted" style="margin-left:auto;font-size:.8rem">0/19</span>
+        </div>
+        <div class="lessons-grid" id="grid-b2">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ── Bloque 3 ──────────────────────────────────── -->
+      <div class="bloque-section">
+        <div class="bloque-title" style="background:linear-gradient(90deg,rgba(139,92,246,.15),transparent)">
+          <span>💎 Bloque 3 — Maestría PL/SQL Avanzado</span>
+          <span class="bloque-badge" style="background:rgba(139,92,246,.2);color:#A78BFA;border-color:#7C3AED">26 lecciones</span>
+          <span id="b3-prog" class="text-muted" style="margin-left:auto;font-size:.8rem">0/12</span>
+        </div>
+        <div class="lessons-grid" id="grid-b3">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /main-content -->
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/curriculum.js"></script>
+<script src="js/curriculum2.js"></script>
+<script src="js/curriculum2b.js"></script>
+<script src="js/curriculum3.js"></script>
+<script src="js/curriculum3b.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/pixelplayer.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+// ── Wiring animations al cargar el dashboard ──────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Scoreboard: record del equipo
+  updateScoreboard(14, 6);
+
+  // Barra de progreso con balón (se actualiza cuando dashboard.js carga el %)
+  const bar = document.getElementById('progreso-bar');
+  if (bar) {
+    // Observar cambios en el width de la barra para mover el balón
+    const progressObserver = new MutationObserver(() => {
+      const pct = parseFloat(bar.style.width) || 0;
+      animateProgressBall('progreso-bar', pct);
+      progressObserver.disconnect();
+    });
+    progressObserver.observe(bar, { attributes: true, attributeFilter: ['style'] });
+  }
+});
+</script>
+</body>
+</html>

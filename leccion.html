@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección — ITM Raptors Academy</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+  <!-- CodeMirror 5 -->
+  <link  rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/codemirror.min.css">
+  <link  rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/mode/sql/sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/comment/comment.min.js"></script>
+  <!-- SQL.js (SQLite en el navegador) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏀</div>
+      <div class="sidebar-brand">
+        ITM Raptors Academy
+        <small>SQL &amp; PL/SQL</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+    </nav>
+    <!-- ── Pixel Player ───────────────────────────────────── -->
+    <div class="pixel-player-card" id="pixel-player-card"
+         title="Tu jugador" data-tooltip="Tu personaje Raptors">
+      <canvas id="pixel-player-canvas"></canvas>
+      <div class="pp-info">
+        <div id="pp-name">—</div>
+        <div id="pp-level">🏅 Recluta</div>
+        <div class="pp-xp-wrap"><div id="pp-xp-fill" style="width:0%"></div></div>
+        <div id="pp-next">cargando…</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">Cargando…</div>
+          <div class="user-role" id="user-role">alumno</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn-menu" onclick="toggleSidebar()">☰</button>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">← Temario</a>
+        <h1 id="topbar-title">Cargando lección…</h1>
+      </div>
+      <div class="topbar-right">
+        <span id="topbar-badge" class="badge badge-orange hidden"></span>
+        <span id="completado-badge" class="badge badge-green hidden">✓ Completada</span>
+        <div class="topbar-user-chip" id="topbar-user-chip" title="Sesión activa"></div>
+      </div>
+    </header>
+
+    <!-- Lesson content -->
+    <main class="page-content" style="padding-bottom:0;display:flex;flex-direction:column;height:calc(100vh - 60px)">
+
+      <div class="lesson-layout" id="lesson-layout" style="flex:1;overflow:hidden">
+
+        <!-- Panel izquierdo: Teoría -->
+        <div class="theory-panel card" id="theory-panel" style="padding:1.25rem 1.4rem;overflow-y:auto">
+          <div class="spinner-wrap"><div class="spinner"></div><span>Cargando lección…</span></div>
+        </div>
+
+        <!-- Panel derecho: Editor + Output -->
+        <div class="editor-panel">
+
+          <!-- Editor card -->
+          <div class="editor-card" style="flex:1;min-height:0">
+            <div class="editor-header">
+              <h3>✏️ Tu código</h3>
+              <div class="editor-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-reset"  onclick="resetEditor()" title="Restablecer código inicial">↺ Reset</button>
+                <button class="btn btn-ghost btn-sm" id="btn-hint"   onclick="showHint()"   title="Ver pista">💡 Pista</button>
+                <button class="btn btn-ghost btn-sm" id="btn-sol"    onclick="showSolution()" title="Ver solución">👁️ Solución</button>
+              </div>
+            </div>
+
+            <!-- Tabs de ejercicios por dificultad -->
+            <div id="exercise-tabs" style="display:flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--bg)">
+              <!-- generado por leccion.js -->
+            </div>
+
+            <!-- Instrucciones del ejercicio -->
+            <div class="exercise-instructions" id="exercise-instructions">
+              Selecciona un ejercicio para comenzar.
+            </div>
+
+            <!-- Editor CodeMirror -->
+            <div class="cm-wrap" id="cm-wrap">
+              <textarea id="code-editor"></textarea>
+            </div>
+
+            <!-- Botones de acción -->
+            <div style="padding:.6rem .9rem;border-top:1px solid var(--border);display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <button class="btn btn-primary" id="btn-run" onclick="runCode()">
+                ▶ Ejecutar
+              </button>
+              <button class="btn btn-success" id="btn-check" onclick="checkAnswer()">
+                ✓ Verificar
+              </button>
+              <span id="intentos-label" class="text-muted" style="font-size:.78rem;margin-left:.25rem"></span>
+              <div style="margin-left:auto;display:flex;gap:.4rem">
+                <button class="btn btn-ghost btn-sm" id="btn-prev" onclick="goLesson(-1)">← Anterior</button>
+                <button class="btn btn-ghost btn-sm" id="btn-next" onclick="goLesson(1)">Siguiente →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output -->
+          <div class="output-card" id="output-card">
+            <div class="output-header">
+              <div class="output-dot" id="out-dot"></div>
+              <span id="out-label">Listo</span>
+              <span style="margin-left:auto;font-size:.72rem;opacity:.5" id="out-time"></span>
+            </div>
+            <div class="output-body" id="output-body">
+              <div class="ball-loader" id="init-loader">
+                <div class="ball-emoji">🏀</div>
+                <div class="ball-shadow"></div>
+                <p>Inicializando SQLite…</p>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /editor-panel -->
+      </div><!-- /lesson-layout -->
+
+    </main>
+  </div>
+</div>
+
+<!-- ── Modal Pista ──────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-hint">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💡 Pista</h3>
+      <button class="modal-close" onclick="closeModal('modal-hint')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="hint-text"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-hint')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Solución ──────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-sol">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>👁️ Solución</h3>
+      <button class="modal-close" onclick="closeModal('modal-sol')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warning mb-2">
+        Intenta resolverlo tú primero. Ver la solución no cuenta como completado.
+      </div>
+      <pre id="sol-text" style="background:var(--dark);color:#E2E8F0;padding:1rem;border-radius:8px;overflow-x:auto;font-size:.82rem;line-height:1.6"></pre>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="loadSolution()">Cargar en editor</button>
+      <button class="btn btn-ghost"   onclick="closeModal('modal-sol')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal ¡Completado! ──────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-ok">
+  <div class="modal">
+    <div class="modal-header" style="background:var(--success);color:#fff;border:none">
+      <h3>🎉 ¡Lección completada!</h3>
+      <button class="modal-close" style="color:#fff" onclick="closeModal('modal-ok')">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:2rem 1.5rem">
+      <div style="font-size:3rem">🏀</div>
+      <h2 id="ok-title" style="margin-top:.75rem;font-size:1.2rem"></h2>
+      <p id="ok-msg" class="text-muted mt-1"></p>
+      <div style="margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="goLesson(1);closeModal('modal-ok')">Siguiente lección →</button>
+        <button class="btn btn-ghost"   onclick="closeModal('modal-ok')">Seguir practicando</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<div class="confetti-wrap hidden" id="confetti-wrap"></div>
+
+<script src="js/curriculum.js"></script>
+<script src="js/curriculum2.js"></script>
+<script src="js/curriculum2b.js"></script>
+<script src="js/curriculum3.js"></script>
+<script src="js/curriculum3b.js"></script>
+<script src="js/dbInit.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/pixelplayer.js"></script>
+<script src="js/sqlRunner.js"></script>
+<script src="js/plsqlValidator.js"></script>
+<script src="js/leccion.js"></script>
+</body>
+</html>
