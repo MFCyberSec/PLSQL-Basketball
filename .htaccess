@@ -1,0 +1,48 @@
+# ============================================================
+# ITM Raptors Academy — Seguridad Apache / Hostinger
+# ============================================================
+
+# ── HTTPS forzado ─────────────────────────────────────────────
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ── Sin listado de directorios ────────────────────────────────
+Options -Indexes
+
+# ── Bloquear acceso directo a ficheros de configuración ───────
+<FilesMatch "^(config\.php|config\.local\.php|\.gitignore|\.env)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ── Bloquear acceso directo a ficheros SQL ────────────────────
+<FilesMatch "\.sql$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ── Cabeceras de seguridad ────────────────────────────────────
+<IfModule mod_headers.c>
+    # Evita que el navegador adivine el tipo MIME
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Solo permite iframes desde el mismo dominio (anti-clickjacking)
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Política de referrer estricta
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions Policy — desactiva funciones innecesarias
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+    # Content Security Policy
+    # unsafe-inline necesario por los estilos y onclick inline del proyecto
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://api.ipify.org; frame-ancestors 'self'"
+
+    # HSTS — fuerza HTTPS durante 1 año (activar solo cuando HTTPS esté confirmado)
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# ── Ocultar versión de Apache y PHP ──────────────────────────
+ServerSignature Off

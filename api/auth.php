@@ -119,7 +119,7 @@ if ($action === 'register') {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL))  jsonErr('Email no válido');
     if (strlen($username) < 3)                        jsonErr('El usuario debe tener al menos 3 caracteres');
     if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) jsonErr('El usuario solo puede tener letras, números y _');
-    if (strlen($password) < 6)                        jsonErr('La contraseña debe tener al menos 6 caracteres');
+    if (strlen($password) < 8)                        jsonErr('La contraseña debe tener al menos 8 caracteres');
 
     $db   = getDB();
     $stmt = $db->prepare('SELECT usuario_id FROM usuarios WHERE username = ? OR email = ?');

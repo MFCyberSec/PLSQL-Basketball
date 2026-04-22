@@ -20,6 +20,17 @@ define('SESSION_LIFETIME', 28800);
 // Déjalo vacío ('') si el API y el HTML están en el mismo dominio (recomendado)
 define('ALLOWED_ORIGIN', '');
 
+// IP del proxy de confianza (p.ej. load balancer de Hostinger).
+// Si está vacío, getClientIP() usa solo REMOTE_ADDR (más seguro, recomendado).
+define('TRUSTED_PROXY', '');
+
+// ── Validación de configuración ───────────────────────────────
+// Impide arrancar si SESSION_SECRET es el valor por defecto
+if (SESSION_SECRET === 'CAMBIA_ESTO_POR_UNA_CLAVE_ALEATORIA_DE_32_CARACTERES') {
+    http_response_code(500);
+    die(json_encode(['ok' => false, 'msg' => 'Configuración de seguridad incompleta: define SESSION_SECRET en config.php']));
+}
+
 // ── Conexión PDO ──────────────────────────────────────────────
 function getDB(): PDO {
     static $pdo = null;
@@ -118,15 +129,19 @@ function verifyCaptcha(int $answer): bool {
 }
 
 // ── IP del cliente ────────────────────────────────────────────
+// Solo confía en X-Forwarded-For si viene de un proxy de confianza conocido.
 function getClientIP(): string {
-    $ip = $_SERVER['HTTP_X_FORWARDED_FOR']
-        ?? $_SERVER['HTTP_X_REAL_IP']
-        ?? $_SERVER['REMOTE_ADDR']
-        ?? '0.0.0.0';
-    if (strpos($ip, ',') !== false) {
-        $ip = trim(explode(',', $ip)[0]);
+    $remoteAddr = filter_var($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', FILTER_VALIDATE_IP) ?: '0.0.0.0';
+
+    if (TRUSTED_PROXY !== '' && $remoteAddr === TRUSTED_PROXY) {
+        $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_X_REAL_IP'] ?? '';
+        if ($forwarded !== '') {
+            $ip = trim(explode(',', $forwarded)[0]);
+            return filter_var($ip, FILTER_VALIDATE_IP) ?: $remoteAddr;
+        }
     }
-    return filter_var($ip, FILTER_VALIDATE_IP) ?: '0.0.0.0';
+
+    return $remoteAddr;
 }
 
 // ── Rate Limiting (BD) ────────────────────────────────────────
@@ -141,7 +156,7 @@ function checkRateLimit(string $ip, int $maxAttempts = 5, int $windowSecs = 300)
         $stmt->execute([$ip, $windowSecs]);
         return (int)$stmt->fetchColumn() < $maxAttempts;
     } catch (PDOException $e) {
-        return true; // fail-open: si la BD falla no bloqueamos a nadie
+        return false; // fail-closed: si la BD falla, bloqueamos por seguridad
     }
 }
 

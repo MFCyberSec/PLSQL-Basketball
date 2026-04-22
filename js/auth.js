@@ -1,16 +1,21 @@
 // ============================================================
 // ITM Raptors Academy — auth.js
-// Modo DEMO (localStorage) + Modo SERVIDOR (PHP/MySQL)
+// Modo DEMO (localStorage, solo localhost) + Modo SERVIDOR (PHP/MySQL)
 // ============================================================
 'use strict';
 
 const API_BASE = 'api/';
 
-// ── Cuentas demo precargadas (funcionan sin servidor) ─────────
+// Demo solo funciona en localhost — en producción se exige backend PHP
+const DEMO_MODE = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+
+// ── Cuentas demo (sin contraseñas en código) ──────────────────
 const DEMO_USERS = {
-  'admin':  { usuario_id: 0, username: 'admin',  nombre: 'Profe ITM',    email: 'admin@itm.es',  rol: 'admin',  pass: 'admin123'  },
-  'alumno': { usuario_id: 1, username: 'alumno', nombre: 'Alumno Demo',  email: 'alumno@itm.es', rol: 'alumno', pass: 'alumno123' },
+  'admin':  { usuario_id: 0, username: 'admin',  nombre: 'Profe ITM',    email: 'admin@itm.es',  rol: 'admin'  },
+  'alumno': { usuario_id: 1, username: 'alumno', nombre: 'Alumno Demo',  email: 'alumno@itm.es', rol: 'alumno' },
 };
+// Credenciales demo (solo disponibles en localhost)
+const _DP = DEMO_MODE ? { admin: 'admin123', alumno: 'alumno123' } : {};
 
 // ── Detectar si hay backend PHP disponible ─────────────────────
 let _backendAvailable = null;
@@ -70,14 +75,15 @@ async function authLogin(username, password, hp = '', captcha = '', csrfToken = 
     }
     catch { /* fallthrough a demo */ }
   }
-  // Modo demo (sin servidor): honeypot en cliente
+  // Modo demo (sin servidor, solo localhost)
+  if (!DEMO_MODE) return { ok: false, msg: 'Servidor no disponible. Contacta con el administrador.' };
   if (hp !== '') return { ok: false, msg: 'Verificación fallida' };
-  const u = DEMO_USERS[username.toLowerCase()] ||
-            Object.values(DEMO_USERS).find(u => u.email === username);
-  if (!u || u.pass !== password) return { ok: false, msg: 'Usuario o contraseña incorrectos' };
-  const { pass: _, ...userData } = u;
-  localStorage.setItem('itm_session', JSON.stringify(userData));
-  return { ok: true, user: userData };
+  const uname = username.toLowerCase();
+  const u = DEMO_USERS[uname] || Object.values(DEMO_USERS).find(u => u.email === username);
+  const key = u ? Object.keys(DEMO_USERS).find(k => DEMO_USERS[k] === u) : null;
+  if (!u || !key || _DP[key] !== password) return { ok: false, msg: 'Usuario o contraseña incorrectos' };
+  localStorage.setItem('itm_session', JSON.stringify(u));
+  return { ok: true, user: u };
 }
 
 // ── Register ──────────────────────────────────────────────────
@@ -92,7 +98,8 @@ async function authRegister(data, hp = '', captcha = '', csrfToken = '') {
     }
     catch { /* fallthrough a demo */ }
   }
-  // Modo demo: honeypot en cliente
+  // Modo demo (solo localhost)
+  if (!DEMO_MODE) return { ok: false, msg: 'Servidor no disponible. Contacta con el administrador.' };
   if (hp !== '') return { ok: false, msg: 'Verificación fallida' };
   const newUser = {
     usuario_id: Date.now(),

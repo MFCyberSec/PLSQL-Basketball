@@ -22,6 +22,7 @@ if ($action === 'save') {
     $lastResp      = substr($body['ultima_respuesta'] ?? '', 0, 5000);
 
     if (!$temaId) jsonErr('Falta temaId');
+    if (!preg_match('/^[a-zA-Z0-9_\-\.]{1,100}$/', $temaId)) jsonErr('temaId no válido');
 
     $db   = getDB();
     $stmt = $db->prepare("
